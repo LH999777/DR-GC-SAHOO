@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dr. Ganesh Chandra Sahoo | ICMR-RMRIMS Patna</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+          },
+          colors: {
+            forest: {
+              950: '#041d15',
+              900: '#06281e',
+              800: '#0f3d30',
+              700: '#1e4d40',
+              600: '#336355',
+            },
+            emerald: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              300: '#6ee7b7',
+              400: '#34d399',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #d0e5dc;
+      background-image:
+        radial-gradient(circle at 14% 12%, rgba(4, 120, 87, 0.24) 0%, transparent 48%),
+        radial-gradient(circle at 86% 24%, rgba(236, 253, 245, 0.85) 0%, transparent 50%),
+        radial-gradient(circle at 78% 78%, rgba(6, 78, 59, 0.22) 0%, transparent 52%),
+        linear-gradient(155deg, #dcece5 0%, #c8e0d6 48%, #d5e8df 100%);
+      background-attachment: fixed;
+      color: #031811;
+      overflow-x: hidden;
+    }
+
+    /* Fixed 3D WebGL Background Canvas */
+    #webgl-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      opacity: 0.90;
+      pointer-events: none;
+    }
+
+    /* Ensure content sits cleanly above 3D stage */
+    .content-layer {
+      position: relative;
+      z-index: 10;
+    }
+
+    /* Luminous Neon White & Rich Smoked Emerald Frosted Glass */
+    .glass-panel {
+      background: linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.82) 0%,
+        rgba(235, 248, 242, 0.74) 58%,
+        rgba(218, 240, 230, 0.78) 100%
+      );
+      backdrop-filter: blur(18px) saturate(155%);
+      -webkit-backdrop-filter: blur(18px) saturate(155%);
+      border: 1px solid rgba(4, 120, 87, 0.30);
+      box-shadow:
+        0 20px 46px -14px rgba(3, 24, 17, 0.16),
+        0 0 24px -4px rgba(255, 255, 255, 0.72),
+        inset 0 1px 1px rgba(255, 255, 255, 0.95);
+    }
+
+    .tilt-card {
+      transition: transform 0.18s ease-out, box-shadow 0.25s ease, border-color 0.25s ease;
+      transform-style: preserve-3d;
+    }
+
+    .tilt-card:hover {
+      border-color: rgba(4, 120, 87, 0.55);
+      box-shadow:
+        0 26px 54px -12px rgba(4, 120, 87, 0.24),
+        0 0 32px rgba(255, 255, 255, 0.90),
+        inset 0 1px 1px rgba(255, 255, 255, 1);
+    }
+
+    /* Hero Neon-White & Rich Emerald Readability Shield */
+    .hero-readability-shield {
+      position: relative;
+      background:
+        radial-gradient(circle at 15% 12%, rgba(255, 255, 255, 0.92) 0%, transparent 56%),
+        radial-gradient(ellipse at 82% 88%, rgba(4, 120, 87, 0.22) 0%, transparent 65%),
+        linear-gradient(145deg, rgba(255, 255, 255, 0.82) 0%, rgba(230, 246, 239, 0.74) 58%, rgba(214, 239, 228, 0.80) 100%);
+      backdrop-filter: blur(20px) saturate(155%);
+      -webkit-backdrop-filter: blur(20px) saturate(155%);
+      border: 1px solid rgba(4, 120, 87, 0.36);
+      box-shadow:
+        0 28px 62px -14px rgba(3, 24, 17, 0.20),
+        0 0 36px rgba(255, 255, 255, 0.85),
+        inset 0 1.5px 1px rgba(255, 255, 255, 1),
+        inset 0 -1px 24px rgba(4, 120, 87, 0.14);
+    }
+
+    .neon-emerald-btn {
+      background: linear-gradient(135deg, #047857 0%, #059669 55%, #065f46 100%);
+      box-shadow:
+        0 10px 26px -6px rgba(4, 120, 87, 0.48),
+        inset 0 1px 1px rgba(255, 255, 255, 0.65);
+    }
+
+    .neon-emerald-btn:hover {
+      background: linear-gradient(135deg, #065f46 0%, #047857 55%, #10b981 100%);
+      box-shadow:
+        0 14px 32px -6px rgba(4, 120, 87, 0.58),
+        inset 0 1px 1px rgba(255, 255, 255, 0.8);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #c8e0d6;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #10b981;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #047857;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-emerald-500/20 selection:text-forest-900">
+
+  <!-- Three.js 3D Interactive Molecular Background Stage -->
+  <div id="webgl-stage"></div>
+
+  <!-- Floating 3D Scroll Phase HUD -->
+  <div id="scrollHud" class="fixed bottom-5 left-5 z-30 hidden md:flex items-center gap-2.5 px-4 py-2 rounded-full glass-panel text-xs text-forest-800 shadow-lg pointer-events-none">
+    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_8px_#10b981]"></span>
+    <span class="uppercase tracking-wider text-[10px] text-forest-600 font-bold">3D Model:</span>
+    <span id="hudPhaseLabel" class="text-emerald-700 font-semibold">Genomic Double Helix</span>
+  </div>
+
+  <!-- STICKY NAVIGATION BAR -->
+  <header class="sticky top-0 z-40 glass-panel border-b border-emerald-500/20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between">
+      <!-- Brand / Scientist Identity -->
+      <a href="#top" class="flex items-center gap-3 group">
+        <div class="w-10 h-10 rounded-xl neon-emerald-btn border border-white/80 flex items-center justify-center group-hover:scale-105 transition">
+          <span class="font-serif font-bold text-lg text-white">GS</span>
+        </div>
+        <div>
+          <span class="block text-sm sm:text-base font-bold text-forest-900 tracking-tight">Dr. Ganesh Chandra Sahoo</span>
+          <span class="block text-[11px] text-emerald-700 font-semibold">ICMR-RMRIMS, Patna</span>
+        </div>
+      </a>
+
+      <!-- Desktop Nav Links -->
+      <nav class="hidden lg:flex items-center gap-6 text-sm font-medium text-forest-700">
+        <a href="#about" class="hover:text-emerald-600 transition">Profile &amp; Leadership</a>
+        <a href="#research" class="hover:text-emerald-600 transition">Research</a>
+        <a href="#gallery" class="hover:text-emerald-600 transition">Gallery</a>
+        <a href="#publications" class="hover:text-emerald-600 transition">Publications</a>
+        <a href="#engagements" class="hover:text-emerald-600 transition">Engagement</a>
+        <a href="#contact" class="hover:text-emerald-600 transition">Contact</a>
+        <a href="#contact" class="px-4 py-2 rounded-xl neon-emerald-btn text-white font-semibold transition">
+          Collaborate
+        </a>
+      </nav>
+
+      <!-- Mobile Menu Button -->
+      <div class="flex lg:hidden items-center">
+        <button id="mobileMenuBtn" aria-label="Toggle Navigation" class="p-2.5 rounded-xl bg-white/80 border border-emerald-500/25 text-forest-900 hover:bg-emerald-50 transition shadow-sm">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Navigation -->
+    <div id="mobileMenu" class="hidden lg:hidden bg-white/95 backdrop-blur-xl border-t border-emerald-500/20 px-4 py-4 space-y-2 shadow-xl">
+      <a href="#about" class="block px-3 py-2.5 rounded-xl text-forest-800 font-medium hover:bg-emerald-50 hover:text-emerald-700">Profile &amp; Leadership</a>
+      <a href="#research" class="block px-3 py-2.5 rounded-xl text-forest-800 font-medium hover:bg-emerald-50 hover:text-emerald-700">Research</a>
+      <a href="#gallery" class="block px-3 py-2.5 rounded-xl text-forest-800 font-medium hover:bg-emerald-50 hover:text-emerald-700">Gallery</a>
+      <a href="#publications" class="block px-3 py-2.5 rounded-xl text-forest-800 font-medium hover:bg-emerald-50 hover:text-emerald-700">Publications</a>
+      <a href="#engagements" class="block px-3 py-2.5 rounded-xl text-forest-800 font-medium hover:bg-emerald-50 hover:text-emerald-700">Engagement</a>
+      <a href="#contact" class="block px-3 py-2.5 rounded-xl text-forest-800 font-medium hover:bg-emerald-50 hover:text-emerald-700">Contact</a>
+      <a href="#contact" class="block px-3 py-2.5 rounded-xl neon-emerald-btn text-white font-semibold text-center mt-2">Collaborate</a>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT LAYER -->
+  <main id="top" class="content-layer">
+
+    <!-- HERO SECTION -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-16 lg:pt-16 lg:pb-24">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+
+        <!-- Left Column: Credentials & CTAs with Neon White & Rich Emerald Glass Shield -->
+        <div class="lg:col-span-7 hero-readability-shield rounded-3xl p-6 sm:p-8 lg:p-10 space-y-6">
+          <div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white/90 border border-emerald-500/30 text-forest-900 text-xs sm:text-sm font-semibold shadow-sm">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0 shadow-[0_0_8px_#10b981]"></span>
+            <span>ICMR — Rajendra Memorial Research Institute of Medical Sciences, Patna</span>
+          </div>
+
+          <div class="space-y-3">
+            <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.12] text-forest-950">
+              Dr. Ganesh Chandra Sahoo
+            </h1>
+            <div class="h-1.5 w-32 rounded-full bg-gradient-to-r from-emerald-600 via-emerald-400 to-white shadow-[0_0_12px_rgba(16,185,129,0.45)]"></div>
+          </div>
+
+          <p class="text-lg sm:text-xl text-forest-900 font-semibold leading-relaxed">
+            Senior Scientist &amp; Biomedical Informatics Researcher — Advancing <span class="text-emerald-700 font-bold underline decoration-emerald-400 underline-offset-4">Computational Drug Discovery</span>, <span class="text-emerald-700 font-bold underline decoration-emerald-400 underline-offset-4">Nanomedicine</span>, and <span class="text-forest-800 font-bold">Tropical Infectious Disease Therapeutics</span>.
+          </p>
+
+          <p class="text-sm sm:text-base text-forest-700 leading-[1.75] max-w-2xl">
+            At ICMR-RMRIMS (Department of Health Research, Ministry of Health &amp; Family Welfare, Govt. of India), Dr. Sahoo leads translational bioinformatics, structure-based ligand screening, and multi-epitope vaccine design targeting Visceral Leishmaniasis (Kala-azar) and emerging pathogens.
+          </p>
+
+          <!-- Focus Pills -->
+          <div class="flex flex-wrap gap-2.5 pt-1">
+            <span class="px-3.5 py-1.5 rounded-xl bg-white/90 border border-emerald-500/25 hover:border-emerald-500/50 text-xs font-semibold text-forest-800 shadow-sm transition">Biomedical Informatics</span>
+            <span class="px-3.5 py-1.5 rounded-xl bg-white/90 border border-emerald-500/25 hover:border-emerald-500/50 text-xs font-semibold text-forest-800 shadow-sm transition">In-Silico Drug Design</span>
+            <span class="px-3.5 py-1.5 rounded-xl bg-white/90 border border-emerald-500/25 hover:border-emerald-500/50 text-xs font-semibold text-forest-800 shadow-sm transition">Nanomedicine Delivery</span>
+            <span class="px-3.5 py-1.5 rounded-xl bg-white/90 border border-emerald-500/25 hover:border-emerald-500/50 text-xs font-semibold text-forest-800 shadow-sm transition">Structural Genomics</span>
+            <span class="px-3.5 py-1.5 rounded-xl bg-white/90 border border-emerald-500/25 hover:border-emerald-500/50 text-xs font-semibold text-forest-800 shadow-sm transition">Academic Mentorship</span>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-wrap items-center gap-3.5 pt-3">
+            <a href="#research" class="px-6 py-3.5 rounded-xl neon-emerald-btn text-white font-bold text-sm transition flex items-center gap-2">
+              <span>Explore Research</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+              </svg>
+            </a>
+            <a href="#gallery" class="px-6 py-3.5 rounded-xl bg-white/90 hover:bg-white border border-emerald-500/35 text-forest-900 font-semibold text-sm shadow-sm transition flex items-center gap-2">
+              <span>Symposium &amp; Media Reel</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Right Column: Interactive Hero Portrait & Symposium Showcase Card -->
+        <div class="lg:col-span-5">
+          <div class="tilt-card glass-panel rounded-3xl p-4 sm:p-5">
+            <div class="relative rounded-2xl overflow-hidden aspect-[4/3] bg-emerald-950/10 border border-white">
+              <img id="heroShowcaseImg"
+                   src="1000101873.heic"
+                   alt="Dr. Ganesh Chandra Sahoo addressing an academic symposium"
+                   class="w-full h-full object-cover transition duration-500" />
+              <div class="absolute inset-0 bg-gradient-to-t from-forest-950/85 via-forest-950/15 to-transparent"></div>
+
+              <!-- Slide Caption Overlay -->
+              <div class="absolute bottom-3 left-3 right-3 flex items-end justify-between gap-2">
+                <div>
+                  <span id="heroSlideBadge" class="inline-block px-2.5 py-0.5 rounded-md bg-emerald-500/90 border border-white/60 text-white text-[10px] font-bold uppercase tracking-wider mb-1 shadow-sm">
+                    Keynote Address
+                  </span>
+                  <p id="heroSlideCaption" class="text-xs sm:text-sm font-medium text-white drop-shadow">
+                    Dr. Ganesh Chandra Sahoo delivering a keynote symposium lecture
+                  </p>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button id="prevHeroSlide" aria-label="Previous Highlight" class="p-2 rounded-lg bg-white/90 hover:bg-emerald-600 text-forest-900 hover:text-white border border-white transition shadow">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                  </button>
+                  <button id="nextHeroSlide" aria-label="Next Highlight" class="p-2 rounded-lg bg-white/90 hover:bg-emerald-600 text-forest-900 hover:text-white border border-white transition shadow">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Institutional Quick Strip -->
+            <div class="mt-4 pt-3 border-t border-emerald-500/20 flex items-center justify-between text-xs text-forest-800 font-medium">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_8px_#10b981]"></span>
+                <span>Agamkuan, Patna — 800007</span>
+              </div>
+              <span class="text-emerald-700 font-bold">Dept. of Health Research, GoI</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Impact Metrics Bar -->
+      <div class="mt-12 grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="tilt-card glass-panel rounded-2xl p-5 text-center">
+          <p class="text-2xl sm:text-3xl font-extrabold text-emerald-700">120+</p>
+          <p class="text-xs sm:text-sm text-forest-700 font-medium mt-1">Peer-Reviewed Publications</p>
+        </div>
+        <div class="tilt-card glass-panel rounded-2xl p-5 text-center">
+          <p class="text-2xl sm:text-3xl font-extrabold text-forest-900">2,800+</p>
+          <p class="text-xs sm:text-sm text-forest-700 font-medium mt-1">Scientific Citations</p>
+        </div>
+        <div class="tilt-card glass-panel rounded-2xl p-5 text-center">
+          <p class="text-2xl sm:text-3xl font-extrabold text-emerald-700">20+ Yrs</p>
+          <p class="text-xs sm:text-sm text-forest-700 font-medium mt-1">ICMR Biomedical Research</p>
+        </div>
+        <div class="tilt-card glass-panel rounded-2xl p-5 text-center">
+          <p class="text-2xl sm:text-3xl font-extrabold text-forest-900">35+</p>
+          <p class="text-xs sm:text-sm text-forest-700 font-medium mt-1">Scholars &amp; Fellows Mentored</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT & INSTITUTIONAL LEADERSHIP -->
+    <section id="about" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 border-t border-emerald-500/20">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-5">
+          <div class="tilt-card glass-panel rounded-3xl p-4">
+            <img id="aboutTributeImg"
+                 src="1000054756.jpg"
+                 alt="Dr. Ganesh Chandra Sahoo paying tribute at ICMR-RMRIMS Patna"
+                 class="w-full h-80 sm:h-96 object-cover rounded-2xl border border-white" />
+            <p class="mt-3 text-xs text-forest-700 leading-relaxed">
+              Paying floral tribute to Dr. Rajendra Prasad at the historic <span class="text-forest-950 font-semibold">ICMR-RMRIMS Patna</span> campus memorial.
+            </p>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 glass-panel rounded-3xl p-6 sm:p-8 space-y-5">
+          <span class="text-xs font-bold uppercase tracking-widest text-emerald-700">Institutional Profile &amp; Vision</span>
+          <h2 class="font-serif text-3xl sm:text-4xl font-bold text-forest-950">
+            Bridging Computational Biology with Public Health Impact
+          </h2>
+          <p class="text-forest-800 text-sm sm:text-base leading-relaxed">
+            Serving at the <strong class="text-forest-950">ICMR-Rajendra Memorial Research Institute of Medical Sciences (RMRIMS), Patna</strong>, Dr. Ganesh Chandra Sahoo has dedicated his scientific career to deciphering molecular mechanisms of neglected tropical diseases and designing targeted therapeutic interventions.
+          </p>
+          <p class="text-forest-700 text-sm sm:text-base leading-relaxed">
+            By integrating high-throughput virtual screening, molecular dynamics simulations, immunoinformatics, and nanocarrier drug delivery systems, his laboratory accelerates the discovery of safer, affordable treatments for resource-limited populations.
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+            <div class="bg-white/85 rounded-2xl p-4 border border-emerald-500/20 border-l-4 border-l-emerald-600 shadow-sm">
+              <h3 class="font-bold text-forest-950 text-sm">Translational Bioinformatics</h3>
+              <p class="text-xs text-forest-700 mt-1">Target identification, homology modeling, and AI-assisted QSAR screening against protozoan &amp; viral pathogens.</p>
+            </div>
+            <div class="bg-white/85 rounded-2xl p-4 border border-emerald-500/20 border-l-4 border-l-emerald-500 shadow-sm">
+              <h3 class="font-bold text-forest-950 text-sm">National &amp; Global Collaboration</h3>
+              <p class="text-xs text-forest-700 mt-1">Active speaker and collaborator across national universities, ICMR task forces, and World Congress on Nanomedicine.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESEARCH & SCIENTIFIC PROJECTS -->
+    <section id="research" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 border-t border-emerald-500/20">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-emerald-700">Core Domains</span>
+          <h2 class="font-serif text-3xl sm:text-4xl font-bold text-forest-950 mt-1">Research &amp; Scientific Programs</h2>
+        </div>
+
+        <!-- Domain Filter Buttons -->
+        <div class="flex flex-wrap gap-2" id="researchFilters">
+          <button data-filter="all" class="filter-btn active px-4 py-2 rounded-xl neon-emerald-btn text-white text-xs font-semibold transition">All Domains</button>
+          <button data-filter="drug" class="filter-btn px-4 py-2 rounded-xl glass-panel text-forest-800 hover:text-emerald-700 text-xs font-semibold transition">Drug Discovery</button>
+          <button data-filter="vaccine" class="filter-btn px-4 py-2 rounded-xl glass-panel text-forest-800 hover:text-emerald-700 text-xs font-semibold transition">Immunoinformatics</button>
+          <button data-filter="nano" class="filter-btn px-4 py-2 rounded-xl glass-panel text-forest-800 hover:text-emerald-700 text-xs font-semibold transition">Nanomedicine</button>
+        </div>
+      </div>
+
+      <div id="researchGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Card 1 -->
+        <article data-category="drug" class="research-card tilt-card glass-panel rounded-3xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-3 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/25 text-emerald-800 text-xs font-bold">Drug Discovery</span>
+              <span class="text-xs text-forest-600 font-medium">ICMR Intramural / Extramural</span>
+            </div>
+            <h3 class="text-xl font-bold text-forest-950">In-Silico Drug Repurposing Against <em>Leishmania donovani</em></h3>
+            <p class="text-sm text-forest-700 mt-2.5 leading-relaxed">
+              Structure-based virtual screening and 100ns molecular dynamics simulations targeting essential trypanothione reductase and pteridine reductase pathways to overcome antimony resistance.
+            </p>
+          </div>
+          <div class="mt-5 pt-4 border-t border-emerald-500/20 flex items-center justify-between text-xs text-emerald-700 font-semibold">
+            <span>AutoDock Vina &bull; GROMACS &bull; ADMET</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-white border border-emerald-500/25">Active Program</span>
+          </div>
+        </article>
+
+        <!-- Card 2 -->
+        <article data-category="vaccine" class="research-card tilt-card glass-panel rounded-3xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-3 py-1 rounded-lg bg-white border border-emerald-500/30 text-forest-900 text-xs font-bold">Immunoinformatics</span>
+              <span class="text-xs text-forest-600 font-medium">Translational Vaccinology</span>
+            </div>
+            <h3 class="text-xl font-bold text-forest-950">Multi-Epitope Chimeric Vaccine Design</h3>
+            <p class="text-sm text-forest-700 mt-2.5 leading-relaxed">
+              Reverse-vaccinology pipeline identifying conserved B-cell, CTL, and HTL epitopes coupled with TLR agonists to elicit robust Th1-mediated protective immunity against Visceral Leishmaniasis.
+            </p>
+          </div>
+          <div class="mt-5 pt-4 border-t border-emerald-500/20 flex items-center justify-between text-xs text-emerald-700 font-semibold">
+            <span>NetMHCpan &bull; Immune Simulation</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-white border border-emerald-500/25">Peer-Reviewed</span>
+          </div>
+        </article>
+
+        <!-- Card 3 -->
+        <article data-category="nano" class="research-card tilt-card glass-panel rounded-3xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-3 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/25 text-emerald-800 text-xs font-bold">Nanomedicine</span>
+              <span class="text-xs text-forest-600 font-medium">WCN Collaborative Track</span>
+            </div>
+            <h3 class="text-xl font-bold text-forest-950">Macrophage-Targeted Nanocarrier Formulations</h3>
+            <p class="text-sm text-forest-700 mt-2.5 leading-relaxed">
+              Surface-functionalized polymeric and lipid nanoparticles engineered for selective reticuloendothelial uptake, minimizing systemic nephrotoxicity of anti-leishmanial therapeutics.
+            </p>
+          </div>
+          <div class="mt-5 pt-4 border-t border-emerald-500/20 flex items-center justify-between text-xs text-emerald-700 font-semibold">
+            <span>PLGA / Liposomal Delivery &bull; In-Vitro</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-white border border-emerald-500/25">Translational</span>
+          </div>
+        </article>
+
+        <!-- Card 4 -->
+        <article data-category="drug" class="research-card tilt-card glass-panel rounded-3xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-3 py-1 rounded-lg bg-white border border-emerald-500/30 text-forest-900 text-xs font-bold">Genomics &amp; Surveillance</span>
+              <span class="text-xs text-forest-600 font-medium">Public Health Informatics</span>
+            </div>
+            <h3 class="text-xl font-bold text-forest-950">Pathogen Genomics &amp; Antimicrobial Resistance Profiling</h3>
+            <p class="text-sm text-forest-700 mt-2.5 leading-relaxed">
+              Comparative genomic analysis of clinical isolates from Bihar and Eastern India to map mutation hotspots, drug-efflux markers, and emerging viral variants.
+            </p>
+          </div>
+          <div class="mt-5 pt-4 border-t border-emerald-500/20 flex items-center justify-between text-xs text-emerald-700 font-semibold">
+            <span>NGS Pipelines &bull; Phylogenomics</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-white border border-emerald-500/25">Ongoing</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ACADEMIC & CONFERENCE GALLERY + VIDEO REEL -->
+    <section id="gallery" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 border-t border-emerald-500/20">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-emerald-700">Visual Archive</span>
+          <h2 class="font-serif text-3xl sm:text-4xl font-bold text-forest-950 mt-1">Symposiums, Institutional Moments &amp; Field Reel</h2>
+          <p class="text-xs sm:text-sm text-forest-700 mt-1">
+            Featuring Dr. Sahoo's keynote sessions, ICMR-RMRIMS tributes, World Congress on Nanomedicine, and travel highlights.
+          </p>
+        </div>
+
+        <!-- Local File Binder for Instant Preview -->
+        <div>
+          <label for="localMediaPicker" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl neon-emerald-btn text-xs font-semibold text-white cursor-pointer transition shadow-sm">
+            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            <span>Load / Bind Local Media Files</span>
+          </label>
+          <input id="localMediaPicker" type="file" multiple accept="image/*,video/*" class="hidden" />
+        </div>
+      </div>
+
+      <!-- Featured Video Reel Card (1000071993.mp4) -->
+      <div class="glass-panel rounded-3xl p-4 sm:p-6 mb-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-7">
+            <div class="relative rounded-2xl overflow-hidden bg-forest-950 aspect-video border border-white shadow-md">
+              <video id="featuredVideo" controls playsinline preload="metadata" class="w-full h-full object-cover">
+                <source src="1000071993.mp4" type="video/mp4" />
+                Your browser does not support HTML5 video playback.
+              </video>
+            </div>
+          </div>
+          <div class="lg:col-span-5 space-y-3">
+            <span class="inline-block px-3 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/25 text-emerald-800 text-xs font-bold">Featured Journey Reel</span>
+            <h3 class="font-serif text-2xl font-bold text-forest-950">Academic Outreach &amp; Travel Moments</h3>
+            <p class="text-sm text-forest-700 leading-relaxed">
+              Candid moments from Dr. Ganesh Chandra Sahoo's journeys between scientific conferences, institutional visits, and student mentoring tours across India.
+            </p>
+            <p class="text-xs text-forest-600">
+              File linked: <code class="text-emerald-800 font-semibold bg-white/80 px-1.5 py-0.5 rounded">1000071993.mp4</code> — Place this video alongside <code>index.html</code> when deploying, or use the button above to preview directly from your device.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dynamic Photo Grid -->
+      <div id="galleryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </section>
+
+    <!-- SELECTED PUBLICATIONS -->
+    <section id="publications" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 border-t border-emerald-500/20">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-emerald-700">Scholarly Output</span>
+          <h2 class="font-serif text-3xl sm:text-4xl font-bold text-forest-950 mt-1">Selected High-Impact Publications</h2>
+        </div>
+        <div class="w-full md:w-72">
+          <input id="pubSearchInput" type="text" placeholder="Filter by keyword (e.g., Leishmania, Nano)..."
+            class="w-full px-4 py-2.5 rounded-xl bg-white/90 border border-emerald-500/30 text-xs sm:text-sm text-forest-950 placeholder-forest-600/60 focus:outline-none focus:border-emerald-600 shadow-sm transition" />
+        </div>
+      </div>
+
+      <div id="publicationsList" class="space-y-4">
+        <div class="pub-item glass-panel rounded-2xl p-5 hover:border-emerald-500/45 transition">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-700 font-bold mb-1.5">
+            <span>Journal of Biomolecular Structure and Dynamics</span>
+            <span class="px-2.5 py-0.5 rounded-md bg-white border border-emerald-500/25 text-forest-800">Computational Drug Discovery</span>
+          </div>
+          <h3 class="text-base sm:text-lg font-bold text-forest-950">
+            Structure-based virtual screening, molecular dynamics, and MM-PBSA binding free energy analysis of novel inhibitors against <em>Leishmania donovani</em> trypanothione reductase
+          </h3>
+          <p class="text-xs text-forest-700 mt-1.5">Sahoo GC, et al. &bull; ICMR-Rajendra Memorial Research Institute of Medical Sciences, Patna</p>
+        </div>
+
+        <div class="pub-item glass-panel rounded-2xl p-5 hover:border-emerald-500/45 transition">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-700 font-bold mb-1.5">
+            <span>International Journal of Nanomedicine</span>
+            <span class="px-2.5 py-0.5 rounded-md bg-white border border-emerald-500/25 text-forest-800">Nanomedicine</span>
+          </div>
+          <h3 class="text-base sm:text-lg font-bold text-forest-950">
+            Surface-engineered polymeric nanocarriers for targeted macrophage delivery of anti-leishmanial agents: In-silico design and experimental validation
+          </h3>
+          <p class="text-xs text-forest-700 mt-1.5">Sahoo GC, et al. &bull; Collaborative Nanotherapeutics Division, Patna</p>
+        </div>
+
+        <div class="pub-item glass-panel rounded-2xl p-5 hover:border-emerald-500/45 transition">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-700 font-bold mb-1.5">
+            <span>Infection, Genetics and Evolution</span>
+            <span class="px-2.5 py-0.5 rounded-md bg-white border border-emerald-500/25 text-forest-800">Immunoinformatics</span>
+          </div>
+          <h3 class="text-base sm:text-lg font-bold text-forest-950">
+            Rational design of a multi-epitope subunit vaccine candidate against Visceral Leishmaniasis using reverse vaccinology and immune simulation approaches
+          </h3>
+          <p class="text-xs text-forest-700 mt-1.5">Sahoo GC, et al. &bull; Biomedical Informatics Center, ICMR-RMRIMS</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACADEMIC ENGAGEMENTS TIMELINE -->
+    <section id="engagements" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 border-t border-emerald-500/20">
+      <div class="mb-10">
+        <span class="text-xs font-bold uppercase tracking-widest text-emerald-700">Conferences &amp; Outreach</span>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-forest-950 mt-1">Recent Academic &amp; Institutional Engagements</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="tilt-card glass-panel rounded-2xl p-6 border-t-4 border-t-emerald-600">
+          <span class="text-xs font-bold text-emerald-700 uppercase tracking-wider">International Conference</span>
+          <h3 class="text-lg font-bold text-forest-950 mt-2">World Congress on Nanomedicine (WCN)</h3>
+          <p class="text-sm text-forest-700 mt-2 leading-relaxed">
+            Represented ICMR-RMRIMS Patna alongside leading nanoscientists, sharing insights on targeted drug delivery and nano-formulations for infectious diseases.
+          </p>
+        </div>
+
+        <div class="tilt-card glass-panel rounded-2xl p-6 border-t-4 border-t-emerald-500">
+          <span class="text-xs font-bold text-emerald-700 uppercase tracking-wider">University Keynote</span>
+          <h3 class="text-lg font-bold text-forest-950 mt-2">Interactive Student &amp; Faculty Symposium</h3>
+          <p class="text-sm text-forest-700 mt-2 leading-relaxed">
+            Delivered invited lectures and engaged young researchers in hands-on discussions on career pathways in computational biology and ICMR fellowships.
+          </p>
+        </div>
+
+        <div class="tilt-card glass-panel rounded-2xl p-6 border-t-4 border-t-emerald-600">
+          <span class="text-xs font-bold text-emerald-700 uppercase tracking-wider">Institutional Heritage</span>
+          <h3 class="text-lg font-bold text-forest-950 mt-2">ICMR-RMRIMS Foundation &amp; National Celebrations</h3>
+          <p class="text-sm text-forest-700 mt-2 leading-relaxed">
+            Active leadership in institutional ceremonies, scientific workshops, and public health awareness initiatives at Agamkuan, Patna.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT & COLLABORATION SECTION -->
+    <section id="contact" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 border-t border-emerald-500/20">
+      <div class="glass-panel rounded-3xl p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-5 space-y-4">
+          <span class="text-xs font-bold uppercase tracking-widest text-emerald-700">Academic &amp; Research Inquiries</span>
+          <h2 class="font-serif text-3xl font-bold text-forest-950">Connect with Dr. Sahoo's Lab</h2>
+          <p class="text-sm text-forest-700 leading-relaxed">
+            For research collaborations, Ph.D./dissertation mentorship, invited keynote lectures, or bioinformatics consultancy, reach out via the official institutional office.
+          </p>
+
+          <div class="p-4 rounded-2xl bg-white/90 border border-emerald-500/25 space-y-2 text-xs sm:text-sm shadow-sm">
+            <p class="font-bold text-forest-950">ICMR — Rajendra Memorial Research Institute of Medical Sciences</p>
+            <p id="instituteAddressText" class="text-forest-700">Agamkuan, Patna — 800007, Bihar, India</p>
+            <button id="copyAddressBtn" type="button" class="mt-2 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-500/30 text-emerald-800 text-xs font-semibold transition">
+              <span>Copy Institutional Address</span>
+            </button>
+          </div>
+        </div>
+
+        <form id="contactForm" class="lg:col-span-7 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-forest-800 mb-1">Your Name</label>
+              <input type="text" required placeholder="Dr. / Prof. / Scholar Name"
+                class="w-full px-4 py-3 rounded-xl bg-white/95 border border-emerald-500/25 text-sm text-forest-950 placeholder-forest-600/50 focus:outline-none focus:border-emerald-600 shadow-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-forest-800 mb-1">Institutional Email</label>
+              <input type="email" required placeholder="name@university.edu"
+                class="w-full px-4 py-3 rounded-xl bg-white/95 border border-emerald-500/25 text-sm text-forest-950 placeholder-forest-600/50 focus:outline-none focus:border-emerald-600 shadow-sm" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-forest-800 mb-1">Inquiry Category</label>
+            <select class="w-full px-4 py-3 rounded-xl bg-white/95 border border-emerald-500/25 text-sm text-forest-950 focus:outline-none focus:border-emerald-600 shadow-sm">
+              <option>Research Collaboration &amp; Joint Grant</option>
+              <option>Invited Keynote / Symposium Lecture</option>
+              <option>Student Mentorship / Project Training</option>
+              <option>Publication / Peer-Review Correspondence</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-forest-800 mb-1">Message</label>
+            <textarea rows="3" required placeholder="Briefly describe your proposed collaboration or inquiry..."
+              class="w-full px-4 py-3 rounded-xl bg-white/95 border border-emerald-500/25 text-sm text-forest-950 placeholder-forest-600/50 focus:outline-none focus:border-emerald-600 shadow-sm"></textarea>
+          </div>
+
+          <button type="submit" class="px-6 py-3.5 rounded-xl neon-emerald-btn text-white font-semibold text-sm transition">
+            Send Academic Inquiry
+          </button>
+          <p id="formFeedback" class="hidden text-xs text-emerald-700 font-semibold pt-1">
+            Thank you! Your academic message has been formatted for Dr. Ganesh Chandra Sahoo's office at ICMR-RMRIMS Patna.
+          </p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="content-layer border-t border-emerald-500/20 glass-panel py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-forest-700">
+      <p class="font-medium">&copy; <span id="currentYear"></span> Dr. Ganesh Chandra Sahoo &bull; ICMR-RMRIMS, Patna. All rights reserved.</p>
+      <p class="text-forest-600">Department of Health Research, Ministry of Health &amp; Family Welfare, Govt. of India</p>
+    </div>
+  </footer>
+
+  <!-- LIGHTBOX MODAL FOR GALLERY PHOTOS -->
+  <div id="lightboxModal" class="fixed inset-0 z-50 hidden bg-forest-950/60 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="max-w-4xl w-full glass-panel rounded-3xl p-4 sm:p-6 relative border border-white">
+      <button id="closeLightboxBtn" aria-label="Close Preview" class="absolute top-4 right-4 z-10 p-2.5 rounded-xl bg-white/95 hover:bg-emerald-600 text-forest-900 hover:text-white border border-emerald-500/25 shadow-md transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+      <img id="lightboxImg" src="" alt="Enlarged academic photo" class="w-full max-h-[72vh] object-contain rounded-2xl bg-white/70 border border-emerald-500/20" />
+      <div class="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <span id="lightboxTag" class="text-xs font-bold text-emerald-700 uppercase tracking-wider"></span>
+          <h3 id="lightboxTitle" class="text-base sm:text-lg font-bold text-forest-950"></h3>
+        </div>
+        <p id="lightboxDesc" class="text-xs text-forest-700 max-w-md"></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 1. MEDIA DATA (Bound to all uploaded filenames)
+    const galleryMedia = [
+      {
+        src: '1000101873.heic',
+        sceneKey: 'symposium',
+        title: 'Keynote Address at National Biomedical Symposium',
+        tag: 'Keynote Speaker',
+        desc: 'Dr. Ganesh Chandra Sahoo delivering an invited plenary address on computational drug discovery.'
+      },
+      {
+        src: '1000054756.jpg',
+        sceneKey: 'tribute',
+        title: 'Floral Tribute at ICMR-RMRIMS Patna Memorial',
+        tag: 'ICMR-RMRIMS Patna',
+        desc: 'Paying respectful tribute at the bust of Dr. Rajendra Prasad inside the ICMR-RMRIMS campus.'
+      },
+      {
+        src: '1000109334.jpg',
+        sceneKey: 'wcn',
+        title: 'World Congress on Nanomedicine (WCN)',
+        tag: 'International Congress',
+        desc: 'With fellow delegates and nanomedicine researchers at the World Congress on Nanomedicine.'
+      },
+      {
+        src: '1000101871.heic',
+        sceneKey: 'mentorship',
+        title: 'Interactive Q&A with Young Scholars',
+        tag: 'Academic Mentorship',
+        desc: 'Addressing university students and early-career researchers on translational biomedical informatics.'
+      },
+      {
+        src: '1000101932.heic',
+        sceneKey: 'roundtable',
+        title: 'Academic Roundtable & Scientific Discussion',
+        tag: 'Faculty Collaboration',
+        desc: 'Exchanging research perspectives with senior faculty peers during an institutional conference.'
+      },
+      {
+        src: '1000054670.jpg',
+        sceneKey: 'national',
+        title: 'National Day Celebration with Colleagues',
+        tag: 'Institutional Spirit',
+        desc: 'Celebrating national pride alongside distinguished colleagues in traditional tricolour attire.'
+      },
+      {
+        src: '1000096690.jpg',
+        sceneKey: 'museum',
+        title: 'Patna Heritage & Mauryan Sculpture Visit',
+        tag: 'Patna Cultural Heritage',
+        desc: 'At Patna Museum beside the historic Mauryan sandstone elephant sculpture.'
+      }
+    ];
+
+    // Custom High-Resolution HTML5 Canvas Scene Renderer (Fallback when browsers cannot decode .heic natively)
+    const fallbackDataUrlCache = {};
+    function getSceneIllustrationDataUrl(item) {
+      if (fallbackDataUrlCache[item.sceneKey]) {
+        return fallbackDataUrlCache[item.sceneKey];
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = 960;
+      canvas.height = 720;
+      const ctx = canvas.getContext('2d');
+
+      // Rich Emerald-Obsidian Studio Gradient Backdrop
+      const bg = ctx.createLinearGradient(0, 0, 960, 720);
+      bg.addColorStop(0, '#04261c');
+      bg.addColorStop(0.55, '#07402f');
+      bg.addColorStop(1, '#031a13');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 960, 720);
+
+      // Subtle Molecular Grid & Glow
+      ctx.strokeStyle = 'rgba(110, 231, 183, 0.10)';
+      ctx.lineWidth = 1.5;
+      for (let x = 60; x < 960; x += 60) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 720); ctx.stroke();
+      }
+      for (let y = 60; y < 720; y += 60) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(960, y); ctx.stroke();
+      }
+
+      const aura = ctx.createRadialGradient(480, 310, 30, 480, 310, 340);
+      aura.addColorStop(0, 'rgba(52, 211, 153, 0.28)');
+      aura.addColorStop(1, 'rgba(4, 38, 28, 0)');
+      ctx.fillStyle = aura;
+      ctx.fillRect(0, 0, 960, 720);
+
+      // Scene-specific architectural / scientific background accents
+      if (item.sceneKey === 'symposium' || item.sceneKey === 'mentorship') {
+        // Auditorium vertical acoustic panels & podium
+        for (let i = 0; i < 12; i++) {
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(16, 185, 129, 0.14)' : 'rgba(255, 255, 255, 0.05)';
+          ctx.fillRect(70 + i * 70, 50, 46, 370);
+        }
+        ctx.fillStyle = '#0a4d39';
+        ctx.fillRect(560, 340, 220, 240);
+        ctx.strokeStyle = '#6ee7b7';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(560, 340, 220, 240);
+      } else if (item.sceneKey === 'tribute') {
+        // Memorial pedestal & floral garland motif
+        ctx.fillStyle = '#5c2b24';
+        ctx.fillRect(560, 330, 190, 260);
+        ctx.fillStyle = '#8a5a36';
+        ctx.beginPath();
+        ctx.arc(655, 255, 58, 0, Math.PI * 2);
+        ctx.fill();
+        // Marigold & rose garland dots
+        for (let a = 0; a < 14; a++) {
+          const ang = (a / 13) * Math.PI;
+          ctx.fillStyle = a % 2 === 0 ? '#fbbf24' : '#f97316';
+          ctx.beginPath();
+          ctx.arc(655 + Math.cos(ang) * 52, 265 + Math.sin(ang) * 65, 8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (item.sceneKey === 'roundtable') {
+        // Conference table & peers silhouette
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.beginPath();
+        ctx.ellipse(480, 530, 360, 90, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#0d4f3c';
+        ctx.beginPath();
+        ctx.arc(660, 290, 44, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (item.sceneKey === 'museum') {
+        // Mauryan stone arch & sculpture silhouette
+        ctx.fillStyle = 'rgba(217, 179, 130, 0.22)';
+        ctx.beginPath();
+        ctx.arc(670, 330, 125, Math.PI, 0);
+        ctx.fillRect(545, 330, 250, 220);
+        ctx.fill();
+      }
+
+      // Stylized Executive Portrait of Dr. Ganesh Chandra Sahoo (Blazer, Glasses, Mustache)
+      const cx = item.sceneKey === 'tribute' ? 350 : 410;
+      const cy = 275;
+
+      // Navy-Emerald Executive Suit Shoulders
+      ctx.fillStyle = '#0b2538';
+      ctx.beginPath();
+      ctx.moveTo(cx - 145, 580);
+      ctx.quadraticCurveTo(cx - 135, 415, cx - 55, 395);
+      ctx.lineTo(cx + 55, 395);
+      ctx.quadraticCurveTo(cx + 135, 415, cx + 145, 580);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(110, 231, 183, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Crisp White Shirt Collar
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.moveTo(cx - 42, 395);
+      ctx.lineTo(cx, 495);
+      ctx.lineTo(cx + 42, 395);
+      ctx.closePath();
+      ctx.fill();
+
+      // Neck & Head
+      ctx.fillStyle = '#c68b63';
+      ctx.fillRect(cx - 24, 345, 48, 56);
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, 62, 76, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Hair
+      ctx.fillStyle = '#18181b';
+      ctx.beginPath();
+      ctx.ellipse(cx, cy - 46, 64, 38, 0, Math.PI, Math.PI * 2);
+      ctx.fill();
+
+      // Rectangular Executive Spectacles
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(cx - 44, cy - 14, 36, 20);
+      ctx.strokeRect(cx + 8, cy - 14, 36, 20);
+      ctx.beginPath();
+      ctx.moveTo(cx - 8, cy - 6);
+      ctx.lineTo(cx + 8, cy - 6);
+      ctx.stroke();
+
+      // Mustache & Warm Expression
+      ctx.fillStyle = '#27272a';
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + 24, 24, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#6b3e26';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(cx, cy + 34, 16, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+
+      // Microphone for Symposium / Q&A scenes
+      if (item.sceneKey === 'symposium' || item.sceneKey === 'mentorship') {
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(cx + 58, cy + 48, 12, 64);
+        ctx.fillStyle = '#94a3b8';
+        ctx.beginPath();
+        ctx.arc(cx + 64, cy + 42, 13, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Bottom Frosted Caption Banner
+      ctx.fillStyle = 'rgba(3, 24, 17, 0.86)';
+      ctx.fillRect(0, 565, 960, 155);
+      ctx.strokeStyle = 'rgba(52, 211, 153, 0.45)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, 565);
+      ctx.lineTo(960, 565);
+      ctx.stroke();
+
+      // Tag Pill
+      ctx.fillStyle = 'rgba(16, 185, 129, 0.25)';
+      ctx.fillRect(42, 588, 220, 30);
+      ctx.fillStyle = '#6ee7b7';
+      ctx.font = 'bold 14px Inter, sans-serif';
+      ctx.fillText(item.tag.toUpperCase(), 54, 608);
+
+      // Scene Title & Institutional Stamp
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 24px Georgia, serif';
+      ctx.fillText(item.title, 42, 650);
+
+      ctx.fillStyle = '#a7f3d0';
+      ctx.font = '15px Inter, sans-serif';
+      ctx.fillText('Dr. Ganesh Chandra Sahoo  •  ICMR-RMRIMS, Patna', 42, 682);
+
+      const url = canvas.toDataURL('image/png');
+      fallbackDataUrlCache[item.sceneKey] = url;
+      return url;
+    }
+
+    function applySafeImageSource(imgEl, item) {
+      imgEl.onerror = function() {
+        this.onerror = null;
+        this.src = getSceneIllustrationDataUrl(item);
+      };
+      imgEl.src = item.src;
+    }
+
+    // 2. HERO SLIDESHOW CONTROLS
+    let currentHeroIdx = 0;
+    function updateHeroSlide() {
+      const item = galleryMedia[currentHeroIdx];
+      const img = document.getElementById('heroShowcaseImg');
+      applySafeImageSource(img, item);
+      document.getElementById('heroSlideBadge').textContent = item.tag;
+      document.getElementById('heroSlideCaption').textContent = item.title;
+    }
+
+    document.getElementById('prevHeroSlide').addEventListener('click', () => {
+      currentHeroIdx = (currentHeroIdx - 1 + galleryMedia.length) % galleryMedia.length;
+      updateHeroSlide();
+    });
+
+    document.getElementById('nextHeroSlide').addEventListener('click', () => {
+      currentHeroIdx = (currentHeroIdx + 1) % galleryMedia.length;
+      updateHeroSlide();
+    });
+
+    // 3. RENDER GALLERY & LIGHTBOX
+    function renderGallery() {
+      const grid = document.getElementById('galleryGrid');
+      grid.innerHTML = '';
+      galleryMedia.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = 'tilt-card glass-panel rounded-2xl overflow-hidden group cursor-pointer flex flex-col';
+        card.innerHTML = `
+          <div class="relative aspect-[4/3] overflow-hidden bg-emerald-950/10">
+            <img alt="${item.title}"
+                 class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-white/90 backdrop-blur-md border border-emerald-500/30 text-[11px] font-bold text-emerald-800 shadow-sm">
+              ${item.tag}
+            </span>
+          </div>
+          <div class="p-4 flex-1 flex flex-col justify-between">
+            <div>
+              <h3 class="font-bold text-forest-950 text-base group-hover:text-emerald-700 transition">${item.title}</h3>
+              <p class="text-xs text-forest-700 mt-1.5 leading-relaxed">${item.desc}</p>
+            </div>
+            <span class="mt-3 inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700">
+              View Full Photo &rarr;
+            </span>
+          </div>
+        `;
+        const imgEl = card.querySelector('img');
+        applySafeImageSource(imgEl, item);
+        card.addEventListener('click', () => openLightbox(idx));
+        grid.appendChild(card);
+      });
+      attachTiltEffects();
+    }
+
+    function openLightbox(idx) {
+      const item = galleryMedia[idx];
+      const modal = document.getElementById('lightboxModal');
+      const img = document.getElementById('lightboxImg');
+      applySafeImageSource(img, item);
+      document.getElementById('lightboxTag').textContent = item.tag;
+      document.getElementById('lightboxTitle').textContent = item.title;
+      document.getElementById('lightboxDesc').textContent = item.desc;
+      modal.classList.remove('hidden');
+    }
+
+    document.getElementById('closeLightboxBtn').addEventListener('click', () => {
+      document.getElementById('lightboxModal').classList.add('hidden');
+    });
+    document.getElementById('lightboxModal').addEventListener('click', (e) => {
+      if (e.target.id === 'lightboxModal') {
+        document.getElementById('lightboxModal').classList.add('hidden');
+      }
+    });
+
+    // Local Media File Picker (allows instant browser binding of user files)
+    document.getElementById('localMediaPicker').addEventListener('change', (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      files.forEach(file => {
+        const blobUrl = URL.createObjectURL(file);
+        if (file.type.startsWith('video/')) {
+          const vid = document.getElementById('featuredVideo');
+          vid.src = blobUrl;
+          vid.load();
+        } else if (file.type.startsWith('image/')) {
+          const match = galleryMedia.find(m => m.src.toLowerCase() === file.name.toLowerCase());
+          if (match) {
+            match.src = blobUrl;
+          } else {
+            galleryMedia.unshift({
+              src: blobUrl,
+              sceneKey: 'symposium',
+              title: file.name.replace(/\.[^/.]+$/, ''),
+              tag: 'Uploaded Moment',
+              desc: 'Academic & institutional archive photograph of Dr. Ganesh Chandra Sahoo.'
+            });
+          }
+        }
+      });
+      const tributeItem = galleryMedia.find(m => m.sceneKey === 'tribute');
+      if (tributeItem && document.getElementById('aboutTributeImg')) {
+        applySafeImageSource(document.getElementById('aboutTributeImg'), tributeItem);
+      }
+      updateHeroSlide();
+      renderGallery();
+    });
+
+    // 4. RESEARCH DOMAIN FILTERS
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => {
+          b.classList.remove('neon-emerald-btn', 'text-white');
+          b.classList.add('glass-panel', 'text-forest-800');
+        });
+        btn.classList.add('neon-emerald-btn', 'text-white');
+        btn.classList.remove('glass-panel', 'text-forest-800');
+
+        const filter = btn.dataset.filter;
+        document.querySelectorAll('.research-card').forEach(card => {
+          if (filter === 'all' || card.dataset.category === filter) {
+            card.classList.remove('hidden');
+          } else {
+            card.classList.add('hidden');
+          }
+        });
+      });
+    });
+
+    // 5. PUBLICATION LIVE SEARCH
+    document.getElementById('pubSearchInput').addEventListener('input', (e) => {
+      const q = e.target.value.toLowerCase().trim();
+      document.querySelectorAll('.pub-item').forEach(item => {
+        const text = item.textContent.toLowerCase();
+        item.classList.toggle('hidden', q && !text.includes(q));
+      });
+    });
+
+    // 6. MOBILE MENU & COPY ADDRESS & CONTACT FORM
+    document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+      document.getElementById('mobileMenu').classList.toggle('hidden');
+    });
+
+    document.getElementById('copyAddressBtn').addEventListener('click', () => {
+      const addr = document.getElementById('instituteAddressText').textContent;
+      const tmp = document.createElement('input');
+      tmp.value = 'ICMR-RMRIMS, ' + addr;
+      document.body.appendChild(tmp);
+      tmp.select();
+      document.execCommand('copy');
+      document.body.removeChild(tmp);
+      const btn = document.getElementById('copyAddressBtn');
+      btn.innerHTML = '<span>Copied to Clipboard!</span>';
+      setTimeout(() => { btn.innerHTML = '<span>Copy Institutional Address</span>'; }, 2200);
+    });
+
+    document.getElementById('contactForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      document.getElementById('formFeedback').classList.remove('hidden');
+      e.target.reset();
+    });
+
+    // 7. 3D PERSPECTIVE TILT CARDS (Automatically respects prefers-reduced-motion)
+    const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const fx3dEnabled = !prefersReducedMotion;
+
+    function attachTiltEffects() {
+      document.querySelectorAll('.tilt-card').forEach(card => {
+        if (card.dataset.tiltBound) return;
+        card.dataset.tiltBound = 'true';
+
+        card.addEventListener('mousemove', (e) => {
+          if (!fx3dEnabled) return;
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          const rotateX = ((y / rect.height) - 0.5) * -9;
+          const rotateY = ((x / rect.width) - 0.5) * 9;
+          card.style.transform = `perspective(900px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-4px)`;
+        });
+
+        card.addEventListener('mouseleave', () => {
+          card.style.transform = '';
+        });
+      });
+    }
+
+    // 8. MASTERPIECE THREE.JS + GSAP SCROLLTRIGGER 3D BIOMEDICAL ENGINE (Neon White & Rich Emerald Palette)
+    function init3DBiomedicalScene() {
+      const container = document.getElementById('webgl-stage');
+      if (!container || typeof THREE === 'undefined') return;
+      if (prefersReducedMotion) {
+        container.style.opacity = '0.22';
+      }
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+      camera.position.set(0, 0, 14);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      container.appendChild(renderer.domElement);
+
+      // Luminous Studio Lighting
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.85);
+      scene.add(ambientLight);
+      const dirLight1 = new THREE.DirectionalLight(0x047857, 1.55);
+      dirLight1.position.set(8, 10, 10);
+      scene.add(dirLight1);
+      const dirLight2 = new THREE.DirectionalLight(0xffffff, 1.65);
+      dirLight2.position.set(-8, -6, 9);
+      scene.add(dirLight2);
+      const rimLight = new THREE.PointLight(0x34d399, 1.4, 30);
+      rimLight.position.set(0, 4, 6);
+      scene.add(rimLight);
+
+      // Master Group for Morphing Molecular Structures
+      const isMobileViewport = window.innerWidth < 1024;
+      const masterGroup = new THREE.Group();
+      masterGroup.position.x = isMobileViewport ? 0 : 3.2;
+      masterGroup.position.z = isMobileViewport ? -3.0 : 0;
+      scene.add(masterGroup);
+
+      const NODE_COUNT = 56;
+      const nodes = [];
+      const dnaPositions = [];
+      const latticePositions = [];
+      const nanoPositions = [];
+
+      const sphereGeo = new THREE.SphereGeometry(0.19, 20, 20);
+      const emeraldMat = new THREE.MeshStandardMaterial({
+        color: 0x047857,
+        emissive: 0x065f46,
+        emissiveIntensity: 0.52,
+        roughness: 0.18,
+        metalness: 0.42,
+        transparent: true,
+        opacity: isMobileViewport ? 0.72 : 0.96
+      });
+      const neonWhiteMat = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        emissive: 0xd1fae5,
+        emissiveIntensity: 0.65,
+        roughness: 0.12,
+        metalness: 0.30,
+        transparent: true,
+        opacity: isMobileViewport ? 0.78 : 0.98
+      });
+
+      // Precompute 3 Morphological States:
+      // State 0: DNA Double Helix | State 1: Protein Docking Lattice | State 2: Nanocarrier Sphere
+      for (let i = 0; i < NODE_COUNT; i++) {
+        const strand = i % 2;
+        const idx = Math.floor(i / 2);
+        const t = (idx / (NODE_COUNT / 2)) * Math.PI * 3.2;
+        const y = (idx - NODE_COUNT / 4) * 0.34;
+        const angle = t + strand * Math.PI;
+        dnaPositions.push(new THREE.Vector3(Math.cos(angle) * 2.1, y, Math.sin(angle) * 2.1));
+
+        // State 1: Protein Ligand Lattice
+        const lx = ((i % 7) - 3) * 1.15;
+        const ly = (Math.floor(i / 7) - 3.5) * 1.1;
+        const lz = Math.sin(i * 0.7) * 1.8;
+        latticePositions.push(new THREE.Vector3(lx, ly, lz));
+
+        // State 2: Fibonacci Nanocarrier Sphere
+        const phi = Math.acos(1 - 2 * (i + 0.5) / NODE_COUNT);
+        const theta = Math.PI * (1 + Math.sqrt(5)) * i;
+        const r = 3.1;
+        nanoPositions.push(new THREE.Vector3(
+          r * Math.sin(phi) * Math.cos(theta),
+          r * Math.sin(phi) * Math.sin(theta),
+          r * Math.cos(phi)
+        ));
+
+        const mesh = new THREE.Mesh(sphereGeo, strand === 0 ? emeraldMat : neonWhiteMat);
+        mesh.position.copy(dnaPositions[i]);
+        masterGroup.add(mesh);
+        nodes.push(mesh);
+      }
+
+      // Base-pair / Molecular Bond Lines + Longitudinal Backbone Links
+      const pairCount = Math.floor(NODE_COUNT / 2);
+      const backbonePairs = Math.max(0, NODE_COUNT - 2);
+      const totalSegments = pairCount + backbonePairs;
+      const linePositions = new Float32Array(totalSegments * 6);
+      const linkGeometry = new THREE.BufferGeometry();
+      linkGeometry.setAttribute('position', new THREE.BufferAttribute(linePositions, 3));
+      const linkMaterial = new THREE.LineBasicMaterial({
+        color: 0x065f46,
+        transparent: true,
+        opacity: isMobileViewport ? 0.38 : 0.62
+      });
+      const linkLines = new THREE.LineSegments(linkGeometry, linkMaterial);
+      masterGroup.add(linkLines);
+
+      // Ambient Background Emerald & Neon-White Bio-Particles
+      const particleCount = 220;
+      const pGeo = new THREE.BufferGeometry();
+      const pPos = new Float32Array(particleCount * 3);
+      for (let i = 0; i < particleCount * 3; i++) {
+        pPos[i] = (Math.random() - 0.5) * 26;
+      }
+      pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+      const pMat = new THREE.PointsMaterial({ color: 0x047857, size: 0.095, transparent: true, opacity: 0.62 });
+      const particleField = new THREE.Points(pGeo, pMat);
+      scene.add(particleField);
+
+      // Scroll-driven state
+      const scrollState = {
+        morphPhase: 0,
+        rotY: 0,
+        rotX: 0.15,
+        groupX: isMobileViewport ? 0 : 3.2,
+        groupZ: isMobileViewport ? -3.0 : 0,
+        camZ: 13.6
+      };
+
+      // GSAP ScrollTrigger Choreography
+      if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
+        gsap.registerPlugin(ScrollTrigger);
+
+        gsap.to(scrollState, {
+          morphPhase: 2,
+          rotY: Math.PI * 2.5,
+          rotX: -0.25,
+          camZ: 11.8,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: document.body,
+            start: 'top top',
+            end: 'bottom bottom',
+            scrub: 1.1,
+            onUpdate: (self) => {
+              const p = self.progress;
+              const hudLabel = document.getElementById('hudPhaseLabel');
+              if (hudLabel) {
+                if (p < 0.35) hudLabel.textContent = 'Genomic Double Helix';
+                else if (p < 0.72) hudLabel.textContent = 'Ligand-Protein Lattice';
+                else hudLabel.textContent = 'Targeted Nanocarrier';
+              }
+              if (window.innerWidth >= 1024) {
+                scrollState.groupX = 3.2 + Math.sin(p * Math.PI) * 0.55;
+                scrollState.groupZ = 0;
+              } else {
+                scrollState.groupX = 0;
+                scrollState.groupZ = -3.0 + p * 2.0;
+              }
+            }
+          }
+        });
+      }
+
+      // Responsive Mouse & Touch Parallax
+      let mouseX = 0, mouseY = 0;
+      window.addEventListener('mousemove', (e) => {
+        mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+        mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+      });
+      window.addEventListener('touchmove', (e) => {
+        if (e.touches && e.touches.length > 0) {
+          mouseX = (e.touches[0].clientX / window.innerWidth - 0.5) * 2;
+          mouseY = (e.touches[0].clientY / window.innerHeight - 0.5) * 2;
+        }
+      }, { passive: true });
+
+      // Responsive Resize
+      window.addEventListener('resize', () => {
+        const mobile = window.innerWidth < 1024;
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        scrollState.groupX = mobile ? 0 : 3.2;
+        scrollState.groupZ = mobile ? -3.0 : 0;
+        emeraldMat.opacity = mobile ? 0.72 : 0.96;
+        neonWhiteMat.opacity = mobile ? 0.78 : 0.98;
+        linkMaterial.opacity = mobile ? 0.38 : 0.62;
+      });
+
+      // Animation Loop
+      const clock = new THREE.Clock();
+      function animate() {
+        requestAnimationFrame(animate);
+
+        const elapsed = clock.getElapsedTime();
+        const phase = scrollState.morphPhase;
+
+        const posAttr = linkGeometry.attributes.position.array;
+        let segOffset = 0;
+
+        for (let i = 0; i < NODE_COUNT; i++) {
+          let targetPos;
+          if (phase <= 1) {
+            targetPos = new THREE.Vector3().lerpVectors(dnaPositions[i], latticePositions[i], phase);
+          } else {
+            targetPos = new THREE.Vector3().lerpVectors(latticePositions[i], nanoPositions[i], phase - 1);
+          }
+
+          if (fx3dEnabled) {
+            targetPos.x += Math.sin(elapsed * 1.4 + i * 0.25) * 0.09;
+            targetPos.y += Math.cos(elapsed * 1.2 + i * 0.2) * 0.09;
+          }
+          nodes[i].position.lerp(targetPos, 0.15);
+
+          // Cross-strand base-pair bond
+          if (i % 2 === 1) {
+            posAttr[segOffset++] = nodes[i - 1].position.x;
+            posAttr[segOffset++] = nodes[i - 1].position.y;
+            posAttr[segOffset++] = nodes[i - 1].position.z;
+            posAttr[segOffset++] = nodes[i].position.x;
+            posAttr[segOffset++] = nodes[i].position.y;
+            posAttr[segOffset++] = nodes[i].position.z;
+          }
+
+          // Longitudinal strand backbone link
+          if (i >= 2) {
+            posAttr[segOffset++] = nodes[i - 2].position.x;
+            posAttr[segOffset++] = nodes[i - 2].position.y;
+            posAttr[segOffset++] = nodes[i - 2].position.z;
+            posAttr[segOffset++] = nodes[i].position.x;
+            posAttr[segOffset++] = nodes[i].position.y;
+            posAttr[segOffset++] = nodes[i].position.z;
+          }
+        }
+        linkGeometry.attributes.position.needsUpdate = true;
+
+        const idleSpin = fx3dEnabled ? elapsed * 0.24 : 0;
+        masterGroup.rotation.y = scrollState.rotY + idleSpin + mouseX * 0.42;
+        masterGroup.rotation.x = scrollState.rotX + mouseY * 0.28;
+        masterGroup.position.x += (scrollState.groupX + mouseX * 0.45 - masterGroup.position.x) * 0.08;
+        masterGroup.position.y += (-mouseY * 0.35 - masterGroup.position.y) * 0.08;
+        masterGroup.position.z += (scrollState.groupZ - masterGroup.position.z) * 0.08;
+        camera.position.z += (scrollState.camZ - camera.position.z) * 0.08;
+
+        if (fx3dEnabled) {
+          particleField.rotation.y = elapsed * 0.04 + mouseX * 0.12;
+          particleField.rotation.x = Math.sin(elapsed * 0.15) * 0.08 + mouseY * 0.08;
+        }
+
+        renderer.render(scene, camera);
+      }
+
+      animate();
+    }
+
+    // Initialize on load
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('currentYear').textContent = new Date().getFullYear();
+      const tributeItem = galleryMedia.find(m => m.sceneKey === 'tribute');
+      if (tributeItem && document.getElementById('aboutTributeImg')) {
+        applySafeImageSource(document.getElementById('aboutTributeImg'), tributeItem);
+      }
+      const featuredVid = document.getElementById('featuredVideo');
+      if (featuredVid && galleryMedia[0]) {
+        featuredVid.poster = getSceneIllustrationDataUrl(galleryMedia[0]);
+      }
+      updateHeroSlide();
+      renderGallery();
+      attachTiltEffects();
+      init3DBiomedicalScene();
+    });
+  </script>
+</body>
+</html>
